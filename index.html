@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Cooking Unit Converter</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    :root {
+      --cc-bg: #ffffff;
+      --cc-border: #e5e7eb;
+      --cc-primary: #16a34a;
+      --cc-primary-soft: #dcfce7;
+      --cc-text-main: #111827;
+      --cc-text-muted: #6b7280;
+      --cc-error: #b91c1c;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: transparent;
+      color: var(--cc-text-main);
+    }
+
+    .cu-wrapper {
+      max-width: 420px;
+      margin: 0 auto;
+      background: var(--cc-bg);
+      border: 1px solid var(--cc-border);
+      border-radius: 12px;
+      padding: 16px 20px 20px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+
+    .cu-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .cu-subtitle {
+      font-size: 0.85rem;
+      color: var(--cc-text-muted);
+      margin-bottom: 12px;
+    }
+
+    .cu-row {
+      margin-bottom: 10px;
+    }
+
+    .cu-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .cu-input {
+      width: 100%;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+      border-radius: 8px;
+      border: 1px solid var(--cc-border);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .cu-input:focus {
+      border-color: var(--cc-primary);
+      box-shadow: 0 0 0 1px var(--cc-primary-soft);
+    }
+
+    .cu-radio-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.8rem;
+    }
+
+    .cu-radio-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--cc-border);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
+      background: #f9fafb;
+    }
+
+    .cu-radio-pill input {
+      display: none;
+    }
+
+    .cu-radio-pill.cu-active {
+      border-color: var(--cc-primary);
+      background: var(--cc-primary-soft);
+      color: var(--cc-primary);
+      font-weight: 600;
+    }
+
+    .cu-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      margin-top: 4px;
+      padding: 9px 12px;
+      border-radius: 999px;
+      border: none;
+      background: var(--cc-primary);
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.05s ease;
+    }
+
+    .cu-button:hover {
+      background: #15803d;
+    }
+
+    .cu-button:active {
+      transform: translateY(1px);
+    }
+
+    .cu-note {
+      font-size: 0.75rem;
+      color: var(--cc-text-muted);
+      margin-top: 4px;
+    }
+
+    .cu-error-text {
+      font-size: 0.8rem;
+      color: var(--cc-error);
+      margin-top: 4px;
+    }
+
+    .cu-results {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--cc-border);
+      font-size: 0.9rem;
+    }
+
+    .cu-results h3 {
+      font-size: 0.95rem;
+      margin: 0 0 6px;
+    }
+
+    .cu-results-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .cu-results-list li {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+      font-size: 0.9rem;
+      border-bottom: 1px dashed rgba(229, 231, 235, 0.6);
+    }
+
+    .cu-unit-label {
+      font-weight: 600;
+    }
+
+    .cu-unit-value {
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (max-width: 480px) {
+      .cu-wrapper {
+        border-radius: 0;
+        border-left: none;
+        border-right: none;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="cu-wrapper">
+  <div class="cu-header">
+    <div class="cu-title">Cooking Unit Converter</div>
+    <div class="cu-subtitle">
+      Convert cups, grams, tablespoons, teaspoons, ounces and milliliters in one place.
+    </div>
+  </div>
+
+  <form id="cu-form">
+    <div class="cu-row">
+      <label class="cu-label" for="cu-value">Amount</label>
+      <input
+        id="cu-value"
+        class="cu-input"
+        type="number"
+        step="0.01"
+        min="0"
+        required
+        placeholder="e.g. 1.5">
+    </div>
+
+    <div class="cu-row">
+      <span class="cu-label">From unit</span>
+      <div class="cu-radio-group" id="cu-units-group">
+        <label class="cu-radio-pill cu-active">
+          <input type="radio" name="cu-unit" value="cup" checked>
+          <span>Cups</span>
+        </label>
+        <label class="cu-radio-pill">
+          <input type="radio" name="cu-unit" value="gram">
+          <span>Grams</span>
+        </label>
+        <label class="cu-radio-pill">
+          <input type="radio" name="cu-unit" value="tbsp">
+          <span>Tablespoons</span>
+        </label>
+        <label class="cu-radio-pill">
+          <input type="radio" name="cu-unit" value="tsp">
+          <span>Teaspoons</span>
+        </label>
+        <label class="cu-radio-pill">
+          <input type="radio" name="cu-unit" value="ounce">
+          <span>Ounces</span>
+        </label>
+        <label class="cu-radio-pill">
+          <input type="radio" name="cu-unit" value="ml">
+          <span>Milliliters</span>
+        </label>
+      </div>
+    </div>
+
+    <button type="submit" class="cu-button">
+      Convert units
+      <span aria-hidden="true">🍰</span>
+    </button>
+
+    <div id="cu-error" class="cu-error-text" style="display:none;"></div>
+  </form>
+
+  <div class="cu-note">
+    Note: For grams we assume water-like ingredients (1 g ≈ 1 ml). For flour, sugar, butter etc.,
+    the exact weight will vary slightly.
+  </div>
+
+  <div id="cu-results" class="cu-results" style="display:none;">
+    <h3>Converted values</h3>
+    <ul class="cu-results-list" id="cu-results-list"></ul>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const form = document.getElementById('cu-form');
+    const errorEl = document.getElementById('cu-error');
+    const resultsEl = document.getElementById('cu-results');
+    const resultsListEl = document.getElementById('cu-results-list');
+    const unitsGroup = document.getElementById('cu-units-group');
+
+    // Conversion assumptions
+    // Base unit: milliliters
+    const factorsToMl = {
+      cup: 240,        // 1 cup = 240 ml
+      gram: 1,         // assuming 1 g ≈ 1 ml (water-like)
+      tbsp: 15,        // 1 tablespoon = 15 ml
+      tsp: 5,          // 1 teaspoon = 5 ml
+      ounce: 29.5735,  // 1 fluid ounce ≈ 29.57 ml
+      ml: 1
+    };
+
+    const displayConfig = [
+      { key: 'cup', label: 'Cups', decimals: 3 },
+      { key: 'gram', label: 'Grams', decimals: 1 },
+      { key: 'tbsp', label: 'Tablespoons', decimals: 2 },
+      { key: 'tsp', label: 'Teaspoons', decimals: 2 },
+      { key: 'ounce', label: 'Ounces (fl oz)', decimals: 2 },
+      { key: 'ml', label: 'Milliliters', decimals: 1 }
+    ];
+
+    // Handle pill UI
+    unitsGroup.addEventListener('click', function (e) {
+      const label = e.target.closest('label');
+      if (!label || !label.classList.contains('cu-radio-pill')) return;
+      unitsGroup.querySelectorAll('.cu-radio-pill').forEach(l => l.classList.remove('cu-active'));
+      label.classList.add('cu-active');
+      const radio = label.querySelector('input[type="radio"]');
+      if (radio) radio.checked = true;
+    });
+
+    function roundTo(value, decimals) {
+      const factor = Math.pow(10, decimals);
+      return Math.round(value * factor) / factor;
+    }
+
+    function convert() {
+      errorEl.style.display = 'none';
+      resultsEl.style.display = 'none';
+      resultsListEl.innerHTML = '';
+
+      const rawValue = document.getElementById('cu-value').value;
+      const value = parseFloat(rawValue);
+
+      if (!value || value <= 0) {
+        errorEl.textContent = 'Please enter a positive amount.';
+        errorEl.style.display = 'block';
+        return;
+      }
+
+      const fromUnit = document.querySelector('input[name="cu-unit"]:checked')?.value || 'cup';
+
+      const toMlFactor = factorsToMl[fromUnit];
+      if (!toMlFactor) {
+        errorEl.textContent = 'Unknown unit, please try again.';
+        errorEl.style.display = 'block';
+        return;
+      }
+
+      // Convert source to ml first
+      const valueInMl = value * toMlFactor;
+
+      // Build result list
+      const fragment = document.createDocumentFragment();
+
+      displayConfig.forEach(conf => {
+        if (conf.key === fromUnit) return; // skip the source unit
+        const fromMlFactor = factorsToMl[conf.key];
+        const converted = valueInMl / fromMlFactor;
+        const li = document.createElement('li');
+
+        const labelSpan = document.createElement('span');
+        labelSpan.className = 'cu-unit-label';
+        labelSpan.textContent = conf.label;
+
+        const valueSpan = document.createElement('span');
+        valueSpan.className = 'cu-unit-value';
+        valueSpan.textContent = roundTo(converted, conf.decimals).toLocaleString();
+
+        li.appendChild(labelSpan);
+        li.appendChild(valueSpan);
+
+        fragment.appendChild(li);
+      });
+
+      resultsListEl.appendChild(fragment);
+      resultsEl.style.display = 'block';
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      convert();
+    });
+  })();
+</script>
+
+</body>
+</html>
